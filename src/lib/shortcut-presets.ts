@@ -31,11 +31,29 @@ export function appSwitcherHint(): string {
   return t("切换应用：用左、右键选择，按“确定”确认，返回取消");
 }
 
-/** 预设芯片的悬停提示：切换应用使用会话说明，其余使用功能名。 */
+/** 预设芯片的悬停提示：包含功能说明与对应按键组合。 */
 export function shortcutPresetHint(
-  item: Pick<ShortcutPresetItem, "label" | "action">,
+  item: Pick<ShortcutPresetItem, "label" | "action" | "display">,
+  keyText?: string,
 ): string {
-  return item.action === "app_switcher" ? appSwitcherHint() : item.label;
+  const base = item.action === "app_switcher" ? appSwitcherHint() : item.label;
+  const combo = item.display ?? keyText;
+  return combo && combo !== base ? `${base}（${combo}）` : base;
+}
+
+/** 按键序列命中预设清单时返回其中文功能名，未命中返回 null。 */
+export function presetLabelForKeys(keys: readonly KeyCode[]): string | null {
+  for (const group of SHORTCUT_PRESET_GROUPS) {
+    for (const item of group.items) {
+      if (
+        item.keys.length === keys.length &&
+        item.keys.every((key, index) => key === keys[index])
+      ) {
+        return item.label;
+      }
+    }
+  }
+  return null;
 }
 
 /** label 用 getter：常量表也要在语言切换后按当前语言重新取值。 */
@@ -70,7 +88,7 @@ function group(label: string, items: ShortcutPresetGroup["items"]) {
 
 export const SHORTCUT_PRESET_GROUPS: ShortcutPresetGroup[] = [
   group("基础按键", [
-    preset("Enter", ["enter"]),
+    preset("回车", ["enter"], "Enter"),
     preset("Esc", ["escape"]),
     preset("空格", ["space"]),
     preset("Tab", ["tab"]),
@@ -100,11 +118,12 @@ export const SHORTCUT_PRESET_GROUPS: ShortcutPresetGroup[] = [
     // 对齐 Mac 的 Command+Tab 临时会话：点击后打开系统切换器，方向键选择、
     // OK 确认、返回取消；不是一次性 Alt+Tab 组合。
     preset("切换应用", ["alt", "tab"], "Alt + Tab", "app_switcher"),
-    preset("显示桌面", ["left_windows", "d"], "Win + D"),
+    preset("打开任务视图", ["left_windows", "tab"], "Win + Tab"),
+    preset("返回桌面", ["left_windows", "d"], "Win + D"),
     // 2026-11-22 Andy：Win+D 右侧增加 Alt+F4，用于关闭当前窗口。
     preset("关闭当前窗口", ["alt", "f4"], "Alt + F4"),
-    preset("关闭窗口", ["control", "w"]),
-    preset("锁定", ["left_windows", "l"], "Win + L"),
+    preset("关闭标签页", ["control", "w"]),
+    preset("锁定屏幕", ["left_windows", "l"], "Win + L"),
     preset("搜索", ["left_windows", "s"], "Win + S"),
     preset("截图", ["left_windows", "shift", "s"], "Win + Shift + S"),
     preset("静音", ["volume_mute"]),

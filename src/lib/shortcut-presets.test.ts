@@ -26,6 +26,15 @@ describe("系统与媒体预设", () => {
     );
     expect(item).toBeDefined();
     expect(item!.keys).toEqual(["alt", "f4"]);
-    expect(shortcutPresetHint(item!)).toBe("关闭当前窗口");
+    expect(shortcutPresetHint(item!)).toBe("关闭当前窗口（Alt + F4）");
+  });
+
+  it("Win + Tab 注入 Win+Tab 并提示打开任务视图", () => {
+    const item = systemGroup!.items.find(
+      (entry) => (entry.display ?? entry.keys.join(" + ")) === "Win + Tab",
+    );
+    expect(item).toBeDefined();
+    expect(item!.keys).toEqual(["left_windows", "tab"]);
+    expect(shortcutPresetHint(item!)).toBe("打开任务视图（Win + Tab）");
   });
 });

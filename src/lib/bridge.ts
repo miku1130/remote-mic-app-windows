@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { t } from "./i18n";
 import { effectiveLanguage, type EffectiveLanguage } from "./language-state";
+import { presetLabelForKeys } from "./shortcut-presets";
 
 export const VB_CABLE_DOWNLOAD_URL = "https://vb-audio.com/Cable/";
 
@@ -3006,7 +3007,7 @@ export function actionSummary(action: ButtonAction | undefined): string {
   if (action.type === "focus_input") return t("聚焦输入框");
   // 与预设芯片、按键格保持一致：只显示实际组合键；动作名「切换应用」
   // 只保留在悬停提示和文档里。
-  if (action.type === "app_switcher") return "Alt + Tab";
+  if (action.type === "app_switcher") return t("切换应用");
   if (action.type === "open_common_phrases") {
     // 缺私有组件（公开构建）时如实标注，不静默替换成含义不同的动作。
     return commonPhrasesAvailable ? t("打开常用语") : t("打开常用语（当前不可用）");
@@ -3034,7 +3035,7 @@ export function actionSummary(action: ButtonAction | undefined): string {
     const known = macroNameById(action.macroId);
     return known ? t("执行{name}", { name: known }) : t("执行组合动作");
   }
-  return chordLabel(action.chord);
+  return presetLabelForKeys(action.chord.keys) ?? chordLabel(action.chord);
 }
 
 /** 自定义应用选择结果（pick_custom_app 命令返回）。 */

@@ -3821,10 +3821,10 @@ onUnmounted(() => {
               class="chip"
               :class="{ selected: isActivePresetItem(preset) }"
               type="button"
-              :title="shortcutPresetHint(preset)"
+              :title="shortcutPresetHint(preset, chordLabel({ keys: preset.keys }))"
               @click="applyPresetItem(preset)"
             >
-              {{ preset.display ?? chordLabel({ keys: preset.keys }) }}
+              {{ preset.label }}
             </button>
           </div>
         </section>

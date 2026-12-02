@@ -1796,10 +1796,10 @@ watch(
                             ),
                           }"
                           type="button"
-                          :title="shortcutPresetHint(item)"
+                          :title="shortcutPresetHint(item, macroChordLabel(item.chord))"
                           @click="applyChordToSelectedStep(item.chord)"
                         >
-                          {{ item.display ?? macroChordLabel(item.chord) }}
+                          {{ item.label }}
                         </button>
                       </div>
                     </template>
